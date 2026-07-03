@@ -108,6 +108,16 @@ const userSchema = new Schema(
         ref: 'User',
       },
     ],
+    // Firebase Installation IDs
+    fids: {
+      type: [
+        {
+          type: String,
+          trim: true,
+        },
+      ],
+      select: false,
+    },
     blockedUsers: [
       // TODO - future scope, for now won't be user for now
       {

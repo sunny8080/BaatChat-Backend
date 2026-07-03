@@ -594,3 +594,51 @@ export const fetchFriends = asyncHandler(async (req, res) => {
     ),
   );
 });
+
+/**
+ * Register a device notification FID for the authenticated user.
+ *
+ * @route POST /api/v1/users/register-notification
+ * @access Private
+ * @param {import('express').Request & { user: { _id: string } }} req
+ * @param {import('express').Response} res
+ * @returns {Promise<void>} Sends registered FIDs in an ApiResponse.
+ * @throws {ApiError} When FID is missing.
+ */
+export const registerNotification = asyncHandler(async (req, res) => {
+  const fid = req.body?.fid?.trim();
+
+  if (!fid) {
+    throw new ApiError(400, 'FID is required');
+  }
+
+  const user = await User.findByIdAndUpdate(req.user._id, {
+    $addToSet: { fids: fid },
+  }).lean();
+
+  return res.status(200).json(new ApiResponse(200, {}, 'Notification registered successfully'));
+});
+
+/**
+ * Remove a device notification FID for the authenticated user.
+ *
+ * @route POST /api/v1/users/remove-notification
+ * @access Private
+ * @param {import('express').Request & { user: { _id: string } }} req
+ * @param {import('express').Response} res
+ * @returns {Promise<void>} Sends remaining registered FIDs in an ApiResponse.
+ * @throws {ApiError} When FID is missing.
+ */
+export const removeNotification = asyncHandler(async (req, res) => {
+  const fid = req.body?.fid?.trim();
+
+  if (!fid) {
+    throw new ApiError(400, 'FID is required');
+  }
+
+  const user = await User.findByIdAndUpdate(req.user._id, {
+    $pull: { fids: fid },
+  }).lean();
+
+  return res.status(200).json(new ApiResponse(200, {}, 'Notification removed successfully'));
+});

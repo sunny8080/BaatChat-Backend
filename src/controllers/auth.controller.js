@@ -241,15 +241,22 @@ export const loginUser = asyncHandler(async (req, res, next) => {
  * Logs out the authenticated user by clearing their stored refresh token,
  * removing auth cookies, and returning a success response.
  *
- * @route GET /api/v1/auth/logout
+ * @route POST /api/v1/auth/logout
  * @access Private
  */
 export const logoutUser = asyncHandler(async (req, res, next) => {
-  await User.findByIdAndUpdate(req.user._id, {
+  const fid = req.body?.fid?.trim();
+  const update = {
     $set: {
       refreshToken: '',
     },
-  });
+  };
+
+  if (fid) {
+    update.$pull = { fids: fid };
+  }
+
+  await User.findByIdAndUpdate(req.user._id, update);
 
   const cookieOptions = {
     httpOnly: true,

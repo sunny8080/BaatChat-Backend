@@ -22,7 +22,7 @@ const router = Router();
 router.route('/register-user').post(registerUser);
 router.route('/verify-email').post(verifyEmail);
 router.route('/login').post(loginLimiter, loginUser);
-router.route('/logout').get(authenticateUser, logoutUser);
+router.route('/logout').post(authenticateUser, logoutUser);
 router.route('/get-access-token').get(getAccessToken);
 router.route('/resend-verification-otp').post(resendVerificationOTP);
 
