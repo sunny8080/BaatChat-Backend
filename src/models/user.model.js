@@ -116,6 +116,7 @@ const userSchema = new Schema(
           trim: true,
         },
       ],
+      index: true,
       select: false,
     },
     blockedUsers: [

@@ -1,6 +1,6 @@
 import { isValidObjectId } from 'mongoose';
 import { generateThumbnailUrl, uploadToCloudinary } from '../config/cloudnaryConnect.js';
-import { ChatType, messageType } from '../constant.js';
+import { ChatType, messageType, NotificationType } from '../constant.js';
 import Chat from '../models/chat.model.js';
 import Message from '../models/message.model.js';
 import { CHAT_EVENTS, MESSAGE_EVENTS } from '../socket/socketEvents.js';
@@ -8,8 +8,9 @@ import { onlineUsers } from '../socket/onlineUsers.js';
 import ApiError from '../utils/ApiError.js';
 import ApiResponse from '../utils/ApiResponse.js';
 import asyncHandler from '../utils/asyncHandler.js';
-import { sanitizeChat, sanitizeMessage, sanitizeUser } from '../utils/utils.js';
+import { capitalizeWords, sanitizeChat, sanitizeMessage, sanitizeUser } from '../utils/utils.js';
 import User from '../models/user.model.js';
+import { sendPushNotificationMulticast } from '../utils/notification.service.js';
 
 // todo add js docs
 export const sendFile = asyncHandler(async (req, res) => {
@@ -88,9 +89,6 @@ export const sendFile = asyncHandler(async (req, res) => {
     ],
   });
 
-  chat.lastMessage = message._id;
-  chat.lastMessageAt = message.createdAt;
-
   const populatedMessage = sanitizeMessage(
     await Message.findById(message._id).populate('sender', 'name username avatarUrl').lean(),
   );
@@ -167,6 +165,35 @@ export const sendFile = asyncHandler(async (req, res) => {
     newChat.avatarUrl = friend.avatarUrl;
 
     responseData.newChat = sanitizeChat(newChat);
+  }
+
+  try {
+    // Send push notification to all other users except sender, so fetch all fids only
+    const users = await User.find({ _id: { $in: chat.activeMembers, $ne: senderId } })
+      .select('fids')
+      .lean();
+
+    // TODO - do we need to send notification to users who are online also or firebase handle itself
+    const fids = [...new Set(users.flatMap((usr) => usr.fids))];
+    if (fids.length) {
+      const notificationData = {
+        type: NotificationType.CHAT_MESSAGE,
+        title: capitalizeWords(populatedMessage.sender.name),
+        body: populatedMessage?.attachments[0]?.fileName ?? 'Sent you a file',
+        chatId: populatedMessage.chat.toString(),
+        senderId: populatedMessage.sender.id,
+        avatarUrl: populatedMessage.sender.avatarUrl,
+        messageId: populatedMessage.id,
+      };
+      if (populatedMessage.type === messageType.IMAGE) {
+        notificationData.thumbnailUrl = populatedMessage?.attachments[0]?.url;
+      } else if (populatedMessage.type === messageType.VIDEO) {
+        notificationData.thumbnailUrl = populatedMessage?.attachments[0]?.thumbnailUrl;
+      }
+      await sendPushNotificationMulticast(fids, notificationData);
+    }
+  } catch (error) {
+    console.error('Error occured during sending notification', error);
   }
 
   return res.status(201).json(new ApiResponse(201, responseData, 'File sent successfully'));

@@ -151,3 +151,11 @@ export const BLOCKED_MIME_TYPES = [
   'application/x-apple-diskimage', // dmg
   'application/vnd.apple.installer+xml', // pkg
 ];
+
+// todo add js docs
+export const NotificationType = Object.freeze({
+  CHAT_MESSAGE: 'CHAT_MESSAGE',
+  FRIEND_REQUEST: 'FRIEND_REQUEST',
+  MISSED_CALL: 'MISSED_CALL',
+  OTHERS: 'OTHERS',
+});

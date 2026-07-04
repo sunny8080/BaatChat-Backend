@@ -1,9 +1,15 @@
-import { ChatType, DELETE_FOR_EVERYONE_WINDOW, messageType } from '../constant.js';
+import {
+  ChatType,
+  DELETE_FOR_EVERYONE_WINDOW,
+  messageType,
+  NotificationType,
+} from '../constant.js';
 import Chat from '../models/chat.model.js';
 import Message from '../models/message.model.js';
 import User from '../models/user.model.js';
 import ApiError from '../utils/ApiError.js';
-import { sanitizeChat, sanitizeMessage, sanitizeUser } from '../utils/utils.js';
+import { sendPushNotificationMulticast } from '../utils/notification.service.js';
+import { capitalizeWords, sanitizeChat, sanitizeMessage, sanitizeUser } from '../utils/utils.js';
 import { onlineUsers } from './onlineUsers.js';
 import { CHAT_EVENTS, MESSAGE_EVENTS, TYPING_EVENTS } from './socketEvents.js';
 
@@ -171,6 +177,26 @@ export const registerChatListeners = (io, socket) => {
       if (typeof ack === 'function') {
         // if acknowledgement function is sent then call that function
         ack(ackData);
+      }
+
+      // Send push notification to all other users except sender, so fetch all fids only
+      const users = await User.find({ _id: { $in: chat.activeMembers, $ne: senderId } })
+        .select('fids')
+        .lean();
+
+      // TODO - do we need to send notification to users who are online also or firebase handle itself
+      const fids = [...new Set(users.flatMap((usr) => usr.fids))];
+      if (fids.length) {
+        const notificationData = {
+          type: NotificationType.CHAT_MESSAGE,
+          title: capitalizeWords(populatedMessage.sender.name),
+          body: populatedMessage.text ?? 'Sent you a message',
+          chatId: populatedMessage.chat.toString(),
+          senderId: populatedMessage.sender.id,
+          avatarUrl: populatedMessage.sender.avatarUrl,
+          messageId: populatedMessage.id,
+        };
+        await sendPushNotificationMulticast(fids, notificationData);
       }
     } catch (error) {
       console.log(error);
