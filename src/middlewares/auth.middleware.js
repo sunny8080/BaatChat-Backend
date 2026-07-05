@@ -18,6 +18,17 @@ export const authenticateUser = asyncHandler(async (req, res, next) => {
   const token = req.cookies?.accessToken || req.header('Authorization')?.replace('Bearer ', '');
 
   if (!token) {
+    const refreshToken = req.cookies?.refreshToken;
+    if (refreshToken) {
+      throw new ApiError(
+        401,
+        'Invalid access token',
+        undefined,
+        undefined,
+        undefined,
+        'invalid.access.token',
+      );
+    }
     throw new ApiError(401, 'Unauthorized request');
   }
 

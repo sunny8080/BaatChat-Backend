@@ -46,6 +46,7 @@ const errorMiddleware = (err, req, res, next) => {
         apiError.success,
         apiError.errors,
         apiError.stack,
+        apiError.errorCode,
       ),
     );
 };

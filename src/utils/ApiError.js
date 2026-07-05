@@ -14,13 +14,21 @@ class ApiError extends Error {
    * @param {Array<unknown>} [errors=[]] - Additional validation or processing errors.
    * @param {string} [stack=""] - Optional stack trace override.
    */
-  constructor(statusCode, message = 'Something went wrong, try later!', data = null, errors = [], stack = '') {
+  constructor(
+    statusCode,
+    message = 'Something went wrong, try later!',
+    data = null,
+    errors = [],
+    stack = '',
+    errorCode = '',
+  ) {
     super(message);
     this.statusCode = statusCode;
     this.data = data;
     this.message = message;
     this.success = false;
     this.errors = errors;
+    this.errorCode = errorCode;
 
     // this.stack = stack if provided, or use default stack trace
     if (stack) {
