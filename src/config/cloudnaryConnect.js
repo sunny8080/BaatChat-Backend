@@ -70,7 +70,13 @@ export const uploadToCloudinary = ({ file, fileName, folder, width, height, qual
   });
 };
 
-// todo add js docs
+/**
+ * Builds a Cloudinary thumbnail URL for a video or other uploaded resource.
+ *
+ * @param {string} public_id - Cloudinary public ID for the uploaded resource.
+ * @param {string} resource_type - Cloudinary resource type, such as image, video, or raw.
+ * @returns {string} URL for a JPG thumbnail generated near the start of the resource.
+ */
 export const generateThumbnailUrl = (public_id, resource_type) => {
   return cloudinary.url(public_id, {
     resource_type,
@@ -79,7 +85,19 @@ export const generateThumbnailUrl = (public_id, resource_type) => {
   });
 };
 
-// todo add js docs
+/**
+ * Uploads a remote file URL to Cloudinary and optionally applies image optimization.
+ *
+ * @param {object} params - Remote upload options.
+ * @param {string} params.fileUrl - Public URL to fetch and upload.
+ * @param {string} params.fileName - Cloudinary public ID to assign to the uploaded file.
+ * @param {string} params.folder - Cloudinary folder where the file should be stored.
+ * @param {number} [params.width] - Optional maximum image width.
+ * @param {number} [params.height] - Optional maximum image height.
+ * @param {string|number} [params.quality] - Optional image quality setting.
+ * @param {string} [params.type] - File category used to decide whether image transforms apply.
+ * @returns {Promise<object>} Resolves with the Cloudinary upload result.
+ */
 export const uploadToCloudinaryFromUrl = async ({
   fileUrl,
   fileName,

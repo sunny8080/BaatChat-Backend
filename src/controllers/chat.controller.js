@@ -470,7 +470,14 @@ export const updateGroupDetails = asyncHandler(async (req, res) => {
   );
 });
 
-// todo add js docs for this controller
+/**
+ * Soft-deletes a chat for the authenticated user and clears their unread count.
+ *
+ * @route DELETE /api/v1/chats/delete-chat
+ * @param {import('express').Request & { body: { chatId?: string }, user: { _id: mongoose.Types.ObjectId } }} req Express request with chat id and authenticated user.
+ * @param {import('express').Response} res Express response.
+ * @returns {Promise<void>} Sends the deleted chat id in the response body.
+ */
 export const deleteChatForCurrentUser = asyncHandler(async (req, res) => {
   const chatId = req.body?.chatId?.trim();
   const userId = req.user._id;
@@ -509,7 +516,15 @@ export const deleteChatForCurrentUser = asyncHandler(async (req, res) => {
   );
 });
 
-// todo add js docs for this controller
+/**
+ * Removes the authenticated user from an active group chat, reassigning admin
+ * ownership when needed and notifying remaining members.
+ *
+ * @route PATCH /api/v1/chats/leave-group
+ * @param {import('express').Request & { body: { chatId?: string }, user: { _id: mongoose.Types.ObjectId, name: string } }} req Express request with group id and authenticated user.
+ * @param {import('express').Response} res Express response.
+ * @returns {Promise<void>} Sends the left group id in the response body.
+ */
 export const leaveGroup = asyncHandler(async (req, res) => {
   const chatId = req.body?.chatId?.trim();
   const userId = req.user._id;
@@ -600,7 +615,15 @@ export const leaveGroup = asyncHandler(async (req, res) => {
   );
 });
 
-// todo add js docs for this controller
+/**
+ * Adds friend users to a group chat as an admin, creates a group notification,
+ * and broadcasts chat updates to affected members.
+ *
+ * @route PATCH /api/v1/chats/add-members
+ * @param {import('express').Request & { body: { chatId?: string, members?: string | string[] }, user: { _id: mongoose.Types.ObjectId, name: string, friends: mongoose.Types.ObjectId[] } }} req Express request with group id, member ids, and authenticated admin.
+ * @param {import('express').Response} res Express response.
+ * @returns {Promise<void>} Sends the group id and added members in the response body.
+ */
 export const addMembersToGroup = asyncHandler(async (req, res) => {
   const chatId = req.body?.chatId?.trim();
   let members = req.body?.members;

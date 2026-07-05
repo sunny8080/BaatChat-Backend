@@ -78,10 +78,18 @@ export const friendshipStatus = Object.freeze({
   BLOCKED: 'blocked',
 });
 
-// todo add js docs
+/**
+ * Time window, in milliseconds, during which a sender can delete a message for everyone.
+ *
+ * @type {number}
+ */
 export const DELETE_FOR_EVERYONE_WINDOW = 60 * 60 * 1000; // 1 hour window to delete message
 
-// todo add js docs
+/**
+ * MIME types accepted for chat file uploads.
+ *
+ * @type {string[]}
+ */
 export const ALLOWED_MIME_TYPES = [
   // Images
   'image/jpeg',
@@ -125,7 +133,11 @@ export const ALLOWED_MIME_TYPES = [
   'application/x-7z-compressed',
 ];
 
-// todo add js docs
+/**
+ * MIME types that are always rejected for uploads, even when a file category is otherwise allowed.
+ *
+ * @type {string[]}
+ */
 export const BLOCKED_MIME_TYPES = [
   'image/svg+xml',
 
@@ -152,7 +164,12 @@ export const BLOCKED_MIME_TYPES = [
   'application/vnd.apple.installer+xml', // pkg
 ];
 
-// todo add js docs
+/**
+ * Push notification categories shared between the backend payloads and frontend handlers.
+ *
+ * @readonly
+ * @enum {string}
+ */
 export const NotificationType = Object.freeze({
   CHAT_MESSAGE: 'CHAT_MESSAGE',
   FRIEND_REQUEST: 'FRIEND_REQUEST',

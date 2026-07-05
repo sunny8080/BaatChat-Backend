@@ -16,7 +16,12 @@ export const upload = multer({
   },
 });
 
-// todo add js docs
+/**
+ * Multer middleware for general chat file uploads.
+ *
+ * Files are kept in memory and rejected when their MIME type appears in the
+ * blocked upload list.
+ */
 export const uploadFile = multer({
   storage: multer.memoryStorage(),
   fileFilter: (req, file, cb) => {

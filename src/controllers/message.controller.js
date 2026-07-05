@@ -12,7 +12,16 @@ import { capitalizeWords, sanitizeChat, sanitizeMessage, sanitizeUser } from '..
 import User from '../models/user.model.js';
 import { sendPushNotificationMulticast } from '../utils/notification.service.js';
 
-// todo add js docs
+/**
+ * Handles uploading and sending a file message in an existing or newly created personal chat.
+ *
+ * Accepts image, audio, video, and generic file uploads, persists the message attachment metadata,
+ * updates unread counts, emits socket events, and sends push notifications to other chat members.
+ *
+ * @param {import('express').Request} req - Express request containing the authenticated user, upload, and message payload.
+ * @param {import('express').Response} res - Express response used to return the created message data.
+ * @returns {Promise<void>} Sends a `201` response with the created message and optional new chat details.
+ */
 export const sendFile = asyncHandler(async (req, res) => {
   let chatId = req.body?.chatId?.trim();
   const text = req.body?.text?.trim() ?? '';
@@ -199,7 +208,15 @@ export const sendFile = asyncHandler(async (req, res) => {
   return res.status(201).json(new ApiResponse(201, responseData, 'File sent successfully'));
 });
 
-// todo add js docs
+/**
+ * Finds an existing chat for a message send or creates a personal chat for two users.
+ *
+ * @param {string|undefined} chatId - Existing chat ID, when replying in a known chat.
+ * @param {import('mongoose').Types.ObjectId} senderId - Authenticated sender ID.
+ * @param {string|undefined} receiverId - Receiver ID used to create/find a personal chat.
+ * @param {import('express').Request} req - Express request used for current user context.
+ * @returns {Promise<{chat: object, newChatCreated: boolean}>} Chat document and creation flag.
+ */
 const getOrCreateChat = async (chatId, senderId, receiverId, req) => {
   let newChatCreated = false;
   if (!chatId && !receiverId) {

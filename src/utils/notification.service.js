@@ -41,7 +41,16 @@ import User from '../models/user.model.js';
 
 const INVALID_FID_ERRORS = new Set(['messaging/installation-id-not-registered']);
 
-// todo add js docs
+/**
+ * Sends a Firebase push notification payload to multiple device FIDs.
+ *
+ * Duplicate FIDs are removed before sending, and any FIDs reported by Firebase
+ * as unregistered are removed from user documents.
+ *
+ * @param {string[]} fids - Firebase installation IDs to notify.
+ * @param {Record<string, string>} data - String-only data payload delivered to clients.
+ * @returns {Promise<object|undefined>} Firebase multicast response, or undefined when no FIDs exist.
+ */
 export const sendPushNotificationMulticast = async (fids, data) => {
   if (!fids?.length) return;
   fids = [...new Set(fids)];

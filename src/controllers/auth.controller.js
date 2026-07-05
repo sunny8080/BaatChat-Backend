@@ -553,7 +553,18 @@ export const checkUsernameAvailability = asyncHandler(async (req, res) => {
   );
 });
 
-// todo add js docs for this controller
+/**
+ * Handles Google OAuth sign-in and one-tap callbacks.
+ *
+ * Existing verified Google users receive access and refresh tokens. New Google
+ * users receive a temporary signup token so they can finish username and phone setup.
+ *
+ * @route POST /api/v1/auth/google/callback
+ * @access Public
+ * @param {import("express").Request} req - Express request with either an OAuth authorization code or one-tap credential in the body.
+ * @param {import("express").Response} res - Express response.
+ * @returns {Promise<void>} Sends login tokens for existing users or a temporary social signup token for new Google users.
+ */
 export const googleCallBack = asyncHandler(async (req, res) => {
   const { code, credential } = req.body;
 
@@ -722,82 +733,106 @@ export const googleCallBack = asyncHandler(async (req, res) => {
   }
 });
 
-// todo add js docs for this controller
+/**
+ * Complete Google social signup by attaching a username and phone number.
+ *
+ * @route POST /api/v1/auth/complete-social-signup
+ * @param {import("express").Request} req - Express request with username and phone in the body, plus a Bearer signup token.
+ * @param {import("express").Response} res - Express response.
+ * @returns {Promise<void>} Sets auth cookies and sends the authenticated user's sanitized profile with access and refresh tokens.
+ */
 export const completeSocialSignup = asyncHandler(async (req, res) => {
-  const username = req.body?.username?.trim();
+  const username = req.body?.username?.trim()?.toLowerCase();
   const phone = req.body?.phone?.trim();
-  const email = req.body?.email?.trim();
-  const authHeader = req.headers.authorization;
+  const authHeader = req.headers.authorization || '';
   let signUpGoogleToken = '';
 
-  if (authHeader && authHeader.startsWith('Bearer')) {
-    signUpGoogleToken = authHeader?.replace('Bearer ', '');
+  if (authHeader.startsWith('Bearer ')) {
+    signUpGoogleToken = authHeader.replace('Bearer ', '');
   }
 
   if (!signUpGoogleToken) {
     throw new ApiError(401, 'Not authorized');
   }
 
-  if (!(username && phone && email)) {
+  if (!(username && phone)) {
     throw new ApiError(400, 'Username and Phone is required');
   }
 
+  if (username.length < 3 || username.length > 30) {
+    throw new ApiError(400, 'Username must be between 3 and 30 characters!');
+  }
+
+  if (!/^\d{10}$/.test(phone)) {
+    throw new ApiError(400, 'Phone number must have 10 digits!');
+  }
+
+  let decoded;
+
   try {
-    const decoded = jwt.verify(signUpGoogleToken, process.env.ACCESS_TOKEN_SECRET);
-
-    const userNameExist = await User.findOne({
-      username,
-      email: { $ne: email },
-    });
-    if (userNameExist) {
-      throw new ApiError(400, 'Username already exists, try other username!');
-    }
-
-    const userExist = await User.findOne({
-      email,
-      isEmailVerified: true,
-    });
-    if (userExist) {
-      throw new ApiError(400, 'User already exists, try to login!');
-    }
-
-    let user = await User.findOneAndUpdate(
-      { email: decoded.email, isEmailVerified: false },
-      {
-        $set: {
-          username,
-          phone,
-          isEmailVerified: true,
-        },
-      },
-      {
-        returnDocument: 'after',
-        upsert: true,
-      },
-    );
-
-    if (!user) {
-      throw new ApiError(404, 'User not found!!');
-    }
-    const { accessToken, refreshToken, accessCookieOptions, refreshCookieOptions } =
-      await generateAccessAndRefreshTokens(user._id);
-
-    return res
-      .status(200)
-      .cookie('accessToken', accessToken, accessCookieOptions)
-      .cookie('refreshToken', refreshToken, refreshCookieOptions)
-      .json(
-        new ApiResponse(
-          200,
-          {
-            user: sanitizeUser(user),
-            accessToken,
-            refreshToken,
-          },
-          'User signed up successfully',
-        ),
-      );
+    decoded = jwt.verify(signUpGoogleToken, process.env.ACCESS_TOKEN_SECRET);
   } catch (error) {
     throw new ApiError(401, 'Invalid access token or token expired');
   }
+
+  if (decoded?.type !== 'signup' || !decoded?.email || !decoded?.googleId) {
+    throw new ApiError(401, 'Invalid access token or token expired');
+  }
+
+  const userNameExist = await User.exists({
+    username,
+    email: { $ne: decoded.email },
+  });
+  if (userNameExist) {
+    throw new ApiError(400, 'Username already exists, try other username!');
+  }
+
+  const userExist = await User.exists({
+    email: decoded.email,
+    isEmailVerified: true,
+  });
+  if (userExist) {
+    throw new ApiError(400, 'User already exists, try to login!');
+  }
+
+  let user = await User.findOneAndUpdate(
+    {
+      email: decoded.email,
+      googleId: decoded.googleId,
+      isEmailVerified: false,
+    },
+    {
+      $set: {
+        username,
+        phone,
+        isEmailVerified: true,
+      },
+    },
+    {
+      returnDocument: 'after',
+      runValidators: true,
+    },
+  );
+
+  if (!user) {
+    throw new ApiError(404, 'User not found!!');
+  }
+  const { accessToken, refreshToken, accessCookieOptions, refreshCookieOptions } =
+    await generateAccessAndRefreshTokens(user._id);
+
+  return res
+    .status(200)
+    .cookie('accessToken', accessToken, accessCookieOptions)
+    .cookie('refreshToken', refreshToken, refreshCookieOptions)
+    .json(
+      new ApiResponse(
+        200,
+        {
+          user: sanitizeUser(user),
+          accessToken,
+          refreshToken,
+        },
+        'User signed up successfully',
+      ),
+    );
 });
