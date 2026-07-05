@@ -120,17 +120,26 @@ export const generateAccessAndRefreshTokens = async (userId) => {
 
   const accessToken = user.generateAccessToken();
   const refreshToken = user.generateRefreshToken();
-  const cookieOptions = {
+
+  const accessCookieOptions = {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    maxAge: Number(process.env.ACCESS_TOKEN_COOKIE_MAX_AGE),
+  };
+
+  const refreshCookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    maxAge: Number(process.env.REFRESH_TOKEN_COOKIE_MAX_AGE),
   };
 
   // save refresh token in User DB
   user.refreshToken = refreshToken;
   await user.save({ validateBeforeSave: false });
 
-  return { accessToken, refreshToken, cookieOptions };
+  return { accessToken, refreshToken, accessCookieOptions, refreshCookieOptions };
 };
 
 /**

@@ -144,17 +144,16 @@ export const verifyEmail = asyncHandler(async (req, res, next) => {
   await user.save({ validateBeforeSave: false });
 
   // generate access token and refresh token and send it in http cookie as httpOnly
-  const { accessToken, refreshToken, cookieOptions } = await generateAccessAndRefreshTokens(
-    user._id,
-  );
+  const { accessToken, refreshToken, accessCookieOptions, refreshCookieOptions } =
+    await generateAccessAndRefreshTokens(user._id);
 
   let createdUser = await User.findById(user._id);
 
   // sending access adn refresh token in response, so client can store if req
   return res
     .status(200)
-    .cookie('accessToken', accessToken, cookieOptions)
-    .cookie('refreshToken', refreshToken, cookieOptions)
+    .cookie('accessToken', accessToken, accessCookieOptions)
+    .cookie('refreshToken', refreshToken, refreshCookieOptions)
     .json(
       new ApiResponse(
         200,
@@ -214,16 +213,15 @@ export const loginUser = asyncHandler(async (req, res, next) => {
     throw new ApiError(401, 'Invalid email or password!');
   }
 
-  const { accessToken, refreshToken, cookieOptions } = await generateAccessAndRefreshTokens(
-    user._id,
-  );
+  const { accessToken, refreshToken, accessCookieOptions, refreshCookieOptions } =
+    await generateAccessAndRefreshTokens(user._id);
 
   user = await User.findById(user._id);
 
   return res
     .status(200)
-    .cookie('accessToken', accessToken, cookieOptions)
-    .cookie('refreshToken', refreshToken, cookieOptions)
+    .cookie('accessToken', accessToken, accessCookieOptions)
+    .cookie('refreshToken', refreshToken, refreshCookieOptions)
     .json(
       new ApiResponse(
         200,
@@ -303,9 +301,8 @@ export const getAccessToken = asyncHandler(async (req, res) => {
     throw new ApiError(401, 'Refresh token is expired or used');
   }
 
-  const { accessToken, refreshToken, cookieOptions } = await generateAccessAndRefreshTokens(
-    user._id,
-  );
+  const { accessToken, refreshToken, accessCookieOptions, refreshCookieOptions } =
+    await generateAccessAndRefreshTokens(user._id);
 
   // update user's refresh token
   user.refreshToken = refreshToken;
@@ -313,8 +310,8 @@ export const getAccessToken = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .cookie('accessToken', accessToken, cookieOptions)
-    .cookie('refreshToken', refreshToken, cookieOptions)
+    .cookie('accessToken', accessToken, accessCookieOptions)
+    .cookie('refreshToken', refreshToken, refreshCookieOptions)
     .json(
       new ApiResponse(200, { accessToken, refreshToken }, 'Access token refreshed successfully'),
     );
@@ -637,14 +634,13 @@ export const googleCallBack = asyncHandler(async (req, res) => {
       // 1B
     } else {
       // 1C
-      const { accessToken, refreshToken, cookieOptions } = await generateAccessAndRefreshTokens(
-        user._id,
-      );
+      const { accessToken, refreshToken, accessCookieOptions, refreshCookieOptions } =
+        await generateAccessAndRefreshTokens(user._id);
 
       return res
         .status(200)
-        .cookie('accessToken', accessToken, cookieOptions)
-        .cookie('refreshToken', refreshToken, cookieOptions)
+        .cookie('accessToken', accessToken, accessCookieOptions)
+        .cookie('refreshToken', refreshToken, refreshCookieOptions)
         .json(
           new ApiResponse(
             200,
@@ -783,14 +779,13 @@ export const completeSocialSignup = asyncHandler(async (req, res) => {
     if (!user) {
       throw new ApiError(404, 'User not found!!');
     }
-    const { accessToken, refreshToken, cookieOptions } = await generateAccessAndRefreshTokens(
-      user._id,
-    );
+    const { accessToken, refreshToken, accessCookieOptions, refreshCookieOptions } =
+      await generateAccessAndRefreshTokens(user._id);
 
     return res
       .status(200)
-      .cookie('accessToken', accessToken, cookieOptions)
-      .cookie('refreshToken', refreshToken, cookieOptions)
+      .cookie('accessToken', accessToken, accessCookieOptions)
+      .cookie('refreshToken', refreshToken, refreshCookieOptions)
       .json(
         new ApiResponse(
           200,
