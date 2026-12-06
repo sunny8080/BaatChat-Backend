@@ -1,3 +1,5 @@
+# Runs backend API tests against a temporary MongoDB service, then triggers Render production deploys.
+# Pull requests run the API tests only; pushes to main and manual runs can deploy.
 name: Deploy Backend to Render (PROD)
 
 on:
@@ -10,6 +12,7 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Set up MongoDB and backend secrets, run the API suite, and save its Playwright report.
   api-test:
     name: APIs test
     runs-on: ubuntu-latest
@@ -78,5 +81,15 @@ jobs:
         env:
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
+          echo "Selected branch: $GITHUB_REF_NAME"
+          echo "Commit to deploy: $GITHUB_SHA"
+
           curl --fail --silent --show-error \
+            --get \
+            --data-urlencode "ref=$GITHUB_SHA" \
             "$RENDER_DEPLOY_HOOK_URL"
+      - name: Verify Checkout
+        run: |
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Expected SHA: $GITHUB_SHA"
+          echo "Checked out SHA: $(git rev-parse HEAD)"
