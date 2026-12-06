@@ -1,5 +1,5 @@
 # Runs backend API tests against a temporary MongoDB service, then triggers Render production deploys.
-# Pull requests run the API tests only; pushes to main and manual runs can deploy.
+# Pull requests run the API tests only; pushes to main and manual runs can deploy directly on the PROD.
 name: Deploy Backend to Render (PROD)
 
 on:
@@ -60,7 +60,7 @@ jobs:
           retention-days: 7
 
   deploy:
-    name: Deploy Backend to Render
+    name: Deploy Backend to Render (PROD)
     runs-on: ubuntu-latest
     needs: api-test
 
