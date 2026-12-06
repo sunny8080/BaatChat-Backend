@@ -138,3 +138,12 @@ backend/
     ├── socket/       # Socket.IO handlers and events
     └── utils/        # Shared helpers
 ```
+
+## Available scripts
+
+- `npm start` — start the backend in production mode
+- `npm run dev` — start the backend in development mode with nodemon
+- `npm test` — run the Playwright test suite
+- `npm run test:ui` — open the Playwright test UI
+- `npm run test:debug` — run Playwright in debug mode
+- `npm run test:report` — open the Playwright HTML report
