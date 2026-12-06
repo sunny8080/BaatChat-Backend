@@ -27,6 +27,9 @@ jobs:
       PORT: 5001
       MONGO_URI: mongodb://127.0.0.1:27017/baatchat_app
       CLIENT_ORIGIN: http://localhost:5173
+      FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+      FIREBASE_CLIENT_EMAIL: ${{ secrets.FIREBASE_CLIENT_EMAIL }}
+      FIREBASE_PRIVATE_KEY: ${{ secrets.FIREBASE_PRIVATE_KEY }}
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
