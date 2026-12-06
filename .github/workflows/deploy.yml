@@ -88,8 +88,3 @@ jobs:
             --get \
             --data-urlencode "ref=$GITHUB_SHA" \
             "$RENDER_DEPLOY_HOOK_URL"
-      - name: Verify Checkout
-        run: |
-          echo "Branch: $GITHUB_REF_NAME"
-          echo "Expected SHA: $GITHUB_SHA"
-          echo "Checked out SHA: $(git rev-parse HEAD)"
