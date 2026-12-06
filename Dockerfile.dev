@@ -1,0 +1,14 @@
+# This dockerfile will be used for development purpose, it supports hot reloading
+# use docker compose for this purpose
+FROM node:26-alpine
+WORKDIR /app
+COPY package*.json .
+
+RUN npm ci
+COPY . .
+
+ENV NODE_ENV=development
+ENV PORT=5001
+EXPOSE 5001
+
+CMD ["npm","run", "dev"]
