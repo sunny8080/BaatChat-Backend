@@ -64,7 +64,7 @@ app.use('/api/v1/users', userRouter);
 app.get('/api/v1/seeds/users', generateUsers);
 
 app.get('/', (req, res) => {
-  res.send('Hello from BaatChat backend');
+  res.send('Hello from BaatChat backend 1111');
 });
 
 app.use(notFoundMiddleware);
