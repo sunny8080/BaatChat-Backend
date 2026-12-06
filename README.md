@@ -1,17 +1,16 @@
 # BaatChat Backend
 
-BaatChat is a real-time chat application. This repo is supporting it's backend backbone, built with Node.js, Express, MongoDB, and Socket.IO. It powers authentication, user management, chat conversations, message delivery, file/avatar uploads, email flows, push notification support, and real-time socket events for the BaatChat frontend.
+BaatChat is a full-stack real-time chat application with a React frontend and Node.js backend. It supports personal and group messaging, authentication, online presence, notifications, and profile and chat management. The frontend provides the interactive chat experience, while the backend exposes REST APIs and Socket.IO events for live messages, typing, presence, unread counts, and message status. MongoDB stores users, chats, memberships, and messages.
 
-## Live URL
+The backend exposes REST APIs for account, user, chat, group, message, upload, and notification workflows, while Socket.IO powers live message delivery, typing indicators, presence changes, unread counts, and message status updates. MongoDB stores users, chats, memberships, and messages, with support for personal-chat uniqueness, group membership history, soft-deleted chat visibility, and populated API responses.
 
-Production app: https://baatchat.online/
+## Project links
 
-## GitHub Repositories
-
-- Full-stack monorepo: https://github.com/sunny8080/BaatChat
-- Frontend: https://github.com/sunny8080/BaatChat-Frontend
-- Backend: https://github.com/sunny8080/BaatChat-Backend
-- API Postman documentation: https://documenter.getpostman.com/view/19721099/2sBY4Jv2K2
+- Production app: https://baatchat.online/
+- Full-stack repository: https://github.com/sunny8080/BaatChat
+- Frontend repository: https://github.com/sunny8080/BaatChat-Frontend
+- Backend repository: https://github.com/sunny8080/BaatChat-Backend
+- API documentation: https://documenter.getpostman.com/view/19721099/2sBY4Jv2K2
 
 ## Tech Stack
 
@@ -31,14 +30,14 @@ Production app: https://baatchat.online/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/sunny8080/BaatChat-Backend.git
-cd BaatChat-Backend
+git clone https://github.com/sunny8080/BaatChat-Backend.git BaatChat-backend
+cd BaatChat-backend
 ```
 
 If you are using the full-stack repository:
 
 ```bash
-git clone https://github.com/sunny8080/BaatChat.git
+git clone  --recurse-submodules https://github.com/sunny8080/BaatChat.git
 cd BaatChat/backend
 ```
 
@@ -95,7 +94,28 @@ Expected response:
 Hello from BaatChat backend
 ```
 
-## API Base Paths
+## Run the backend with Docker
+
+These commands run only the backend. To start the full stack, use the root [README](../README.md).
+
+Create the backend environment file and configure `MONGO_URI`, authentication secrets, and any service credentials required by the features you use:
+
+```bash
+cp .env.example .env
+```
+
+Set `PORT=5001` for the Docker commands below. Build and run from this directory:
+
+```bash
+docker build -t baatchat-backend .
+docker run --rm --name baatchat-backend \
+    --env-file .env \
+    -p 5001:5001 baatchat-backend -d
+```
+
+The API is available at `http://localhost:5001`; `GET /` is a basic server check. MongoDB must be reachable from the container. When MongoDB runs on the host, use an address that the container can reach instead of `localhost` in `MONGO_URI`.
+
+## API Paths
 
 - `GET /`
 - `/api/v1/auth`
@@ -104,41 +124,17 @@ Hello from BaatChat backend
 - `/api/v1/users`
 - `/api/v1/seeds/users`
 
-## Project Structure
+## Project structure
 
 ```text
 backend/
-  src/
-    config/        Database, Cloudinary, and Firebase configuration
-    controllers/   Request handlers
-    logger/        Morgan and Winston logging
-    mails/         Email templates
-    middlewares/   Auth, errors, uploads, rate limit, and not-found handlers
-    models/        Mongoose models
-    routes/        Express routes
-    socket/        Socket.IO handlers and events
-    utils/         Shared helpers and response/error utilities
-    app.js         Express app and router setup
-    server.js      Database connection and HTTP server startup
+└── src/
+    ├── config/       # Database and service configuration
+    ├── controllers/  # Request handlers
+    ├── mails/        # Email templates
+    ├── middlewares/  # Auth, errors, uploads, and request handling
+    ├── models/       # Mongoose models
+    ├── routes/       # Express routes
+    ├── socket/       # Socket.IO handlers and events
+    └── utils/        # Shared helpers
 ```
-
-## Current Features
-
-- Email/password authentication
-- Google OAuth support
-- JWT access and refresh token flow
-- One-to-one and group chat APIs
-- Real-time messaging with Socket.IO
-- User profile and avatar support
-- Media upload support through Multer and Cloudinary
-- Email/OTP flows for account and password actions
-- Push notification integration hooks
-- Centralized error handling, logging, CORS, and rate limiting
-
-## Future Scope
-
-- Audio calls
-- Video calls
-- Dedicated files section
-- Reply-to-message support
-- Message reactions
