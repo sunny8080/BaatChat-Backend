@@ -50,10 +50,10 @@ npm install
 
 ### 3. Configure environment variables
 
-Create a `.env` file from the sample env (.env.sample) file in the `backend` directory and configure the required values as mentioned in .env.sample.
+Create a `.env` file from the sample env (.env.example) file in the `backend` directory and configure the required values as mentioned in .env.example.
 
 ```bash
-cp .env.sample .env
+cp .env.example .env
 ```
 
 For local development, the default frontend origin is usually:
@@ -142,7 +142,3 @@ backend/
 - Dedicated files section
 - Reply-to-message support
 - Message reactions
-
-## Last Updated
-
-July 6, 2026
