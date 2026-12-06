@@ -54,6 +54,7 @@ import messageRouter from './routes/message.routes.js';
 import userRouter from './routes/user.routes.js';
 import { generateUsers } from './seeds/user.seeds.js';
 
+app.get('/api/v1/health', (_req, res) => res.json({ status: 'ok' }));
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/chats', chatRouter);
 app.use('/api/v1/messages', messageRouter);

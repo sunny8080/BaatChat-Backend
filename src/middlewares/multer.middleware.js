@@ -12,7 +12,7 @@ import { BLOCKED_MIME_TYPES } from '../constant.js';
 export const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: process.env.UPLOAD_FILE_SIZE,
+    fileSize: Number(process.env.UPLOAD_FILE_SIZE),
   },
 });
 
@@ -41,7 +41,7 @@ export const uploadFile = multer({
 export const uploadAudio = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: process.env.AUDIO_UPLOAD_FILE_SIZE,
+    fileSize: Number(process.env.AUDIO_UPLOAD_FILE_SIZE),
   },
 
   fileFilter: (req, file, cb) => {
@@ -71,7 +71,7 @@ export const uploadAudio = multer({
 export const uploadImage = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: process.env.UPLOAD_FILE_SIZE,
+    fileSize: Number(process.env.UPLOAD_FILE_SIZE),
   },
 
   fileFilter: (req, file, cb) => {
@@ -113,6 +113,6 @@ const multerDiskStorage = multer.diskStorage({
 export const uploadServer = multer({
   storage: multerDiskStorage,
   limits: {
-    fileSize: process.env.UPLOAD_FILE_SIZE,
+    fileSize: Number(process.env.UPLOAD_FILE_SIZE),
   },
 });

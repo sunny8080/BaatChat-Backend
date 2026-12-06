@@ -12,3 +12,5 @@ node_modules/
 .env.production.local
 .env.local
 .env.*
+playwright-report
+test-results
